@@ -11,10 +11,12 @@ public class App {
    public static void main(String[] args) throws IOException, InterruptedException{
     HttpClient client = HttpClient.newHttpClient();
     Scanner sc = new Scanner(System.in);
-    String baseUrl = "https://dummyjson.com/products/";
-    int id = sc.nextInt();
+    String baseUrl = "https://dummyjson.com/products";
+    int page = sc.nextInt();
+    int limit = 20;
+    int skip = limit*(page-1);
     sc.close();
-    String url = baseUrl + id;
+    String url = baseUrl + "?limit=" + limit + "&skip=" + skip;
     URI address = URI.create(url);
     HttpRequest request = HttpRequest.newBuilder()
         .uri(address)
@@ -28,13 +30,9 @@ public class App {
     int status = response.statusCode();
     String body = response.body();
 
-    switch (status) {
-        case 200 -> {
-            System.out.println(status);
-            System.out.println(body);
+
+        System.out.println(status);
+        System.out.println(body);
+        System.out.println(url);
     }
-        case 404 -> System.out.println("Product not found");
-        default -> System.out.println(status);
-    }
-}
 }
