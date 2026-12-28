@@ -13,9 +13,10 @@ public class App {
     HttpClient client = HttpClient.newHttpClient();
     ObjectMapper mapper = new ObjectMapper();
     Scanner sc = new Scanner(System.in);
-    String baseUrl = "https://dummyjson.com/products/";
-    int id = sc.nextInt();
-    String url = baseUrl + id;
+    String baseUrl = "https://dummyjson.com/products";
+    int limit = sc.nextInt(); 
+    int skip = sc.nextInt();
+    String url = baseUrl + "?limit=" + limit + "&skip=" + skip;
     sc.close();
     URI address = URI.create(url);
     HttpRequest request = HttpRequest.newBuilder()
@@ -29,12 +30,21 @@ public class App {
 
     int status = response.statusCode();
     String body = response.body();
-    
-    Product product = mapper.readValue(body, Product.class);
-    System.out.println("Status: " + status);
-    System.out.println("id: " + product.id);
-    System.out.println("Title: " + product.title);
-    System.out.println("Rating: " + product.rating);
-    System.out.println("Price: " + product.price);
+
+    if (status == 200) {
+    ProductResponse prods = mapper.readValue(body, ProductResponse.class);
+    prods.products.forEach(prod -> {
+        System.out.println("ID: " + prod.id);
+        System.out.println("Title: " + prod.title);
+        System.out.println("Price: " + prod.price);
+        System.out.println("Rating: " + prod.rating);
+        System.out.println();
+    });
+        System.out.println("total: " + prods.total);
+        System.out.println("skip: " + prods.skip);
+        System.out.println("limit: " + prods.limit);
+    } else {
+            System.out.println(status);
+        }
     }
 }
